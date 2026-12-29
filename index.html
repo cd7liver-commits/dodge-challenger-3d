@@ -33,16 +33,18 @@ try {
   // Application sets up the scene and component systems automatically.
   const app = new pc.Application(canvas, {
     graphicsDeviceOptions: {
-      deviceTypes: ['webgl2'],
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance'
     }
   });
   app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  // Start the engine before applying canvas sizing modes (Safari-safe order).
+  app.start();
   app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
   app.setCanvasResolution(pc.RESOLUTION_AUTO);
-  app.start();
+  window.addEventListener('resize', () => app.resizeCanvas());
+  window.addEventListener('orientationchange', () => setTimeout(() => app.resizeCanvas(), 150));
   app.scene.ambientLight = new pc.Color(0.24, 0.29, 0.36);
   app.scene.gammaCorrection = pc.GAMMA_SRGB;
   app.scene.toneMapping = pc.TONEMAP_FILMIC;
@@ -240,7 +242,6 @@ try {
     if(carZ < -roadLength+100){carZ=18;car.setPosition(carX,0,carZ);}
   });
   window.addEventListener('resize',()=>app.resizeCanvas());
-  app.start();
 } catch (err) { showError(err?.stack || String(err)); }
 </script>
 </body>
