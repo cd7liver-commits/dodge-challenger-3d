@@ -29,15 +29,20 @@ const errorBox = document.getElementById('error');
 const showError = (message) => { errorBox.style.display = 'block'; errorBox.textContent = 'Не удалось запустить 3D-сцену. Проверьте интернет и перезагрузите страницу.\n\n' + message; };
 
 try {
-  const device = await pc.createGraphicsDevice(canvas, { deviceTypes: [pc.DEVICETYPE_WEBGPU] });
-  device.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.65);
-  const options = new pc.AppOptions();
-  options.graphicsDevice = device;
-  options.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem];
-  const app = new pc.AppBase(canvas);
-  app.init(options);
+  // WebGL2 is the most reliable renderer for iPhone Safari.
+  // Application sets up the scene and component systems automatically.
+  const app = new pc.Application(canvas, {
+    graphicsDeviceOptions: {
+      deviceTypes: ['webgl2'],
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    }
+  });
+  app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
   app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
   app.setCanvasResolution(pc.RESOLUTION_AUTO);
+  app.start();
   app.scene.ambientLight = new pc.Color(0.24, 0.29, 0.36);
   app.scene.gammaCorrection = pc.GAMMA_SRGB;
   app.scene.toneMapping = pc.TONEMAP_FILMIC;
